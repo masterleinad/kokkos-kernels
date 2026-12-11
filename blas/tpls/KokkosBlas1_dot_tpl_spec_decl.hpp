@@ -202,10 +202,11 @@ namespace Impl {
       if (numElems <= static_cast<size_type>(std::numeric_limits<std::int64_t>::max())) {                              \
         dot_print_specialization<RV, XV, XV>();                                                                        \
         const std::int64_t N = static_cast<std::int64_t>(numElems);                                                    \
-        Kokkos::View<typename RV::value_type, Kokkos::SYCL> device_result("device_result");                            \
+        Kokkos::View<typename RV::value_type, Kokkos::SYCL> device_result(Kokkos::view_alloc(exec, "device_result"));  \
         TPL_DOT(exec.sycl_queue(), N, reinterpret_cast<const TPL_TYPE*>(X.data()), 1,                                  \
                 reinterpret_cast<const TPL_TYPE*>(Y.data()), 1, reinterpret_cast<TPL_TYPE*>(device_result.data()));    \
-        Kokkos::deep_copy(R, device_result);                                                                           \
+        Kokkos::deep_copy(exec, R, device_result);                                                                     \
+        exec.fence("KokkosBlas::dot[TPL_ONEMKL]: fence after copying the result");                                     \
       } else {                                                                                                         \
         Dot<Kokkos::SYCL, RV, XV, XV, 1, 1, false, ETI_SPEC_AVAIL>::dot(exec, R, X, Y);                                \
       }                                                                                                                \

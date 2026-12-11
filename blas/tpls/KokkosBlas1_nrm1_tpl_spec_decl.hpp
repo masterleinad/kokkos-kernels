@@ -240,7 +240,7 @@ void onemklAsumWrapper(const ExecutionSpace& space, RViewType& R, const XViewTyp
 
   // Create temp view on device to store the result
   Kokkos::View<typename KokkosKernels::ArithTraits<XScalar>::mag_type, typename XViewType::memory_space> res(
-      "sycl asum result");
+      Kokkos::view_alloc(space, "sycl asum result"));
 
   // Decide to call row_major or column_major function
   if constexpr (std::is_same_v<Kokkos::LayoutRight, layout_t>) {
@@ -262,6 +262,7 @@ void onemklAsumWrapper(const ExecutionSpace& space, RViewType& R, const XViewTyp
   }
   // Bring result back to host
   Kokkos::deep_copy(space, R, res);
+  space.fence("KokkosBlas::nrm1[TPL_ONEMKL]: fence after copying the result");
 }
 
 #define KOKKOSBLAS1_NRM1_ONEMKL(SCALAR)                                                                                \

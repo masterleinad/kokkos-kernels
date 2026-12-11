@@ -11,20 +11,29 @@
 // Runs KokkosBlas::dot (cuBLAS/rocBLAS TPL when enabled) on an execution space
 // instance bound to each available device, while a different device is
 // current, and checks that the right per-device handle is used.
-#if defined(KOKKOS_ENABLE_CUDA) || defined(KOKKOS_ENABLE_HIP)
+#if defined(KOKKOS_ENABLE_CUDA) || defined(KOKKOS_ENABLE_HIP) || defined(KOKKOS_ENABLE_SYCL)
 namespace Test {
 
 TEST_F(TestCategory, blas1_dot_multi_gpu) {
-  int num_devices = Kokkos::num_devices();
+#if defined(KOKKOS_ENABLE_SYCL)
+  // Kokkos::SYCL only accepts Level Zero devices on Intel GPUs.
+  std::vector<sycl::device> sycl_devices;
+  for (const auto& dev : sycl::device::get_devices(sycl::info::device_type::gpu))
+    if (dev.get_backend() == sycl::backend::ext_oneapi_level_zero) sycl_devices.push_back(dev);
+  int num_devices = static_cast<int>(sycl_devices.size());
+#else
+  int num_devices     = Kokkos::num_devices();
+#endif
   if (num_devices < 2) GTEST_SKIP() << "Requires at least 2 devices";
 
   std::vector<Kokkos::DefaultExecutionSpace> execs(num_devices);
 
   // Restore the originally active device so later tests are unaffected.
-  int original_device = 0;
 #if defined(KOKKOS_ENABLE_CUDA)
+  int original_device = 0;
   ASSERT_EQ(cudaGetDevice(&original_device), cudaSuccess);
 #elif defined(KOKKOS_ENABLE_HIP)
+  int original_device = 0;
   ASSERT_EQ(hipGetDevice(&original_device), hipSuccess);
 #endif
 
@@ -41,6 +50,11 @@ TEST_F(TestCategory, blas1_dot_multi_gpu) {
     ASSERT_EQ(hipSetDevice(d), hipSuccess);
     ASSERT_EQ(hipStreamCreate(&streams[d]), hipSuccess);
     execs[d] = Kokkos::DefaultExecutionSpace(streams[d]);
+  }
+#elif defined(KOKKOS_ENABLE_SYCL)
+  // One in-order queue per device; SYCL has no notion of a "current" device.
+  for (int d = 0; d < num_devices; ++d) {
+    execs[d] = Kokkos::SYCL(sycl::queue(sycl_devices[d], sycl::property::queue::in_order()));
   }
 #endif
 
@@ -59,6 +73,8 @@ TEST_F(TestCategory, blas1_dot_multi_gpu) {
     ASSERT_EQ(hipSetDevice((d + 1) % num_devices), hipSuccess);
     ASSERT_EQ(execs[d].hip_device(), d);
     ASSERT_EQ(hipSetDevice((d + 1) % num_devices), hipSuccess);
+#elif defined(KOKKOS_ENABLE_SYCL)
+    ASSERT_TRUE(execs[d].sycl_queue().get_device() == sycl_devices[d]);
 #endif
 
     using view_t = Kokkos::View<double*, Kokkos::DefaultMemorySpace>;
