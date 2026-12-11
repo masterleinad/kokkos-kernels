@@ -150,7 +150,7 @@ namespace Impl {
       if (numElems <= static_cast<size_type>(std::numeric_limits<rocblas_int>::max())) {                               \
         dot_print_specialization<RV, XV, XV>();                                                                        \
         const rocblas_int N                   = static_cast<rocblas_int>(numElems);                                    \
-        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                       \
+        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());     \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                           \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(TPL_DOT(s.handle, N, reinterpret_cast<const TPL_TYPE*>(X.data()), 1,         \
                                                   reinterpret_cast<const TPL_TYPE*>(Y.data()), 1,                      \

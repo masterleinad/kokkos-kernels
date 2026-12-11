@@ -253,7 +253,8 @@ namespace Impl {
                      SViewType const& s) {                                                                        \
       Kokkos::Profiling::pushRegion("KokkosBlas::rotg[TPL_ROCBLAS,double]");                                      \
       rotg_print_specialization<double, Kokkos::HIP>();                                                           \
-      KokkosBlas::Impl::RocBlasSingleton& singleton = KokkosBlas::Impl::RocBlasSingleton::singleton();            \
+      KokkosBlas::Impl::RocBlasSingleton& singleton =                                                             \
+          KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());                                      \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(singleton.handle, space.hip_stream()));                \
       rocblas_pointer_mode pointer_mode;                                                                          \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_get_pointer_mode(singleton.handle, &pointer_mode));               \
@@ -275,7 +276,8 @@ namespace Impl {
                      SViewType const& s) {                                                                        \
       Kokkos::Profiling::pushRegion("KokkosBlas::rotg[TPL_ROCBLAS,float]");                                       \
       rotg_print_specialization<float, Kokkos::HIP>();                                                            \
-      KokkosBlas::Impl::RocBlasSingleton& singleton = KokkosBlas::Impl::RocBlasSingleton::singleton();            \
+      KokkosBlas::Impl::RocBlasSingleton& singleton =                                                             \
+          KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());                                      \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(singleton.handle, space.hip_stream()));                \
       rocblas_pointer_mode pointer_mode;                                                                          \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_get_pointer_mode(singleton.handle, &pointer_mode));               \
@@ -299,7 +301,8 @@ namespace Impl {
                      SViewType const& s) {                                                                           \
       Kokkos::Profiling::pushRegion("KokkosBlas::rotg[TPL_ROCBLAS,complex<double>]");                                \
       rotg_print_specialization<Kokkos::complex<double>, Kokkos::HIP>();                                             \
-      KokkosBlas::Impl::RocBlasSingleton& singleton = KokkosBlas::Impl::RocBlasSingleton::singleton();               \
+      KokkosBlas::Impl::RocBlasSingleton& singleton =                                                                \
+          KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());                                         \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(singleton.handle, space.hip_stream()));                   \
       rocblas_pointer_mode pointer_mode;                                                                             \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_get_pointer_mode(singleton.handle, &pointer_mode));                  \
@@ -325,7 +328,8 @@ namespace Impl {
                      SViewType const& s) {                                                                             \
       Kokkos::Profiling::pushRegion("KokkosBlas::rotg[TPL_ROCBLAS,complex<float>]");                                   \
       rotg_print_specialization<Kokkos::complex<float>, Kokkos::HIP>();                                                \
-      KokkosBlas::Impl::RocBlasSingleton& singleton = KokkosBlas::Impl::RocBlasSingleton::singleton();                 \
+      KokkosBlas::Impl::RocBlasSingleton& singleton =                                                                  \
+          KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());                                           \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(singleton.handle, space.hip_stream()));                     \
       rocblas_pointer_mode pointer_mode;                                                                               \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_get_pointer_mode(singleton.handle, &pointer_mode));                    \

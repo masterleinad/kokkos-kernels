@@ -431,7 +431,7 @@ void rocsolverSvdWrapper(const ExecutionSpace& space, const char jobu[], const c
   Kokkos::View<rocblas_int, memory_space> info("svd info");
   Kokkos::View<Magnitude*, memory_space> rwork("svd rwork buffer", Kokkos::min(m, n) - 1);
 
-  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();
+  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());
   KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));
   if constexpr (std::is_same_v<Scalar, float>) {
     KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocsolver_sgesvd(s.handle, UVecMode, VVecMode, m, n, A.data(), lda, S.data(),

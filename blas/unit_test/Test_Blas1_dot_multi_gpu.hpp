@@ -20,6 +20,14 @@ TEST_F(TestCategory, blas1_dot_multi_gpu) {
 
   std::vector<Kokkos::DefaultExecutionSpace> execs(num_devices);
 
+  // Restore the originally active device so later tests are unaffected.
+  int original_device = 0;
+#if defined(KOKKOS_ENABLE_CUDA)
+  ASSERT_EQ(cudaGetDevice(&original_device), cudaSuccess);
+#elif defined(KOKKOS_ENABLE_HIP)
+  ASSERT_EQ(hipGetDevice(&original_device), hipSuccess);
+#endif
+
 #if defined(KOKKOS_ENABLE_CUDA)
   std::vector<cudaStream_t> streams(num_devices);
   for (int d = 0; d < num_devices; ++d) {
@@ -39,14 +47,14 @@ TEST_F(TestCategory, blas1_dot_multi_gpu) {
   constexpr int N = 1000;
   for (int d = 0; d < num_devices; ++d) {
 #if defined(KOKKOS_ENABLE_CUDA)
-      	  // Make a *different* device current to verify that the library selects the
+    // Make a *different* device current to verify that the library selects the
     // device of the execution space instance, not the active one.
     ASSERT_EQ(cudaSetDevice((d + 1) % num_devices), cudaSuccess);
 
     ASSERT_EQ(execs[d].cuda_device(), d);
     ASSERT_EQ(cudaSetDevice((d + 1) % num_devices), cudaSuccess);
 #elif defined(KOKKOS_ENABLE_HIP)
-          // Make a *different* device current to verify that the library selects the
+    // Make a *different* device current to verify that the library selects the
     // device of the execution space instance, not the active one.
     ASSERT_EQ(hipSetDevice((d + 1) % num_devices), hipSuccess);
     ASSERT_EQ(execs[d].hip_device(), d);
@@ -80,7 +88,7 @@ TEST_F(TestCategory, blas1_dot_multi_gpu) {
 #elif defined(KOKKOSKERNELS_ENABLE_TPL_ROCBLAS)
     int current = -1;
     ASSERT_EQ(hipGetDevice(&current), hipSuccess);
-    EXPECT_EQ(current, d) << "cuBLAS singleton must make the stream's device current";
+    EXPECT_EQ(current, d) << "rocBLAS singleton must make the stream's device current";
 
     // Distinct devices must use distinct handles; same device the same one.
     auto& h0 = KokkosBlas::Impl::RocBlasSingleton::singleton(d);
@@ -94,11 +102,13 @@ TEST_F(TestCategory, blas1_dot_multi_gpu) {
     ASSERT_EQ(cudaSetDevice(d), cudaSuccess);
     ASSERT_EQ(cudaStreamDestroy(streams[d]), cudaSuccess);
   }
+  ASSERT_EQ(cudaSetDevice(original_device), cudaSuccess);
 #elif defined(KOKKOS_ENABLE_HIP)
   for (int d = 0; d < num_devices; ++d) {
     ASSERT_EQ(hipSetDevice(d), hipSuccess);
     ASSERT_EQ(hipStreamDestroy(streams[d]), hipSuccess);
   }
+  ASSERT_EQ(hipSetDevice(original_device), hipSuccess);
 #endif
 }
 

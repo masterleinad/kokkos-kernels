@@ -278,7 +278,7 @@ void rocsolverGemqrWrapper(const ExecutionSpace& space, const char side[], const
   rocblas_side roc_side       = KokkosBlas::Impl::side_mode_kk_to_rocblas(side);
   rocblas_operation roc_trans = KokkosBlas::Impl::trans_mode_kk_to_rocblas(trans);
 
-  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();
+  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());
   KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));
   if constexpr (std::is_same_v<Scalar, float>) {
     KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(

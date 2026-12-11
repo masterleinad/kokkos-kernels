@@ -223,7 +223,7 @@ namespace Impl {
                          : (transa == rocblas_operation_conjugate_transpose ? true : false);                        \
         gemm.run(space, conjT);                                                                                     \
       } else {                                                                                                      \
-        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                    \
+        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());  \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                        \
         if (!is_lr)                                                                                                 \
           KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(ROCBLAS_FN(s.handle, transa, transb, M, N, K,                           \

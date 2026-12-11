@@ -356,7 +356,7 @@ void rocsolverGesvWrapper(const ExecutionSpace& space, const IPIVViewType& IPIV,
   const rocblas_int ldb  = std::is_same_v<BLayout_t, Kokkos::LayoutRight> ? B.stride(0) : B.stride(1);
   Kokkos::View<rocblas_int, ExecutionSpace> info("rocsolver info");
 
-  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();
+  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());
   KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));
   if constexpr (std::is_same_v<Scalar, float>) {
     KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(

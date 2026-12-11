@@ -224,7 +224,7 @@ void rocsolverPotrsWrapper(const Kokkos::HIP& space, const char uplo[], const AV
   const rocblas_int lda_  = static_cast<rocblas_int>(lda);
   const rocblas_int ldb_  = static_cast<rocblas_int>(ldb);
 
-  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();
+  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());
   KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));
 
   if constexpr (std::is_same_v<Scalar, float>) {

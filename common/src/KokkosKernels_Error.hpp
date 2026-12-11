@@ -28,7 +28,8 @@ inline void hip_internal_safe_call(hipError_t e, const char *name, const char *f
   }
 }
 
-#define KOKKOSKERNELS_IMPL_HIP_SAFE_CALL(call) hip_internal_safe_call(call, #call, __FILE__, __LINE__)
+#define KOKKOSKERNELS_IMPL_HIP_SAFE_CALL(call) \
+  ::KokkosKernels::Impl::hip_internal_safe_call(call, #call, __FILE__, __LINE__)
 #endif
 
 }  // namespace Impl

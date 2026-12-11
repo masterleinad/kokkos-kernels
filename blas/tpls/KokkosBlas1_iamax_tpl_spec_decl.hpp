@@ -214,7 +214,7 @@ void rocblasIamaxWrapper(const ExecutionSpace& space, RViewType& R, const XViewT
   const int N                           = X.extent_int(0);
   const int XST                         = X.stride(0);
   const int LDX                         = (XST == 0) ? 1 : XST;
-  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();
+  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());
   KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));
 
   rocblas_pointer_mode prevPtrMode;

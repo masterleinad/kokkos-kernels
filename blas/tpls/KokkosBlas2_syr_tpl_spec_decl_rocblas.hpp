@@ -31,7 +31,7 @@ namespace Impl {
       Kokkos::Profiling::pushRegion("KokkosBlas::syr[TPL_ROCBLAS,double]");                                           \
       KOKKOSBLAS2_SYR_ROCBLAS_DETERMINE_ARGS(LAYOUT, uplo[0]);                                                        \
       if (A_is_ll) {                                                                                                  \
-        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                      \
+        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());    \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                          \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_pointer_mode(s.handle, rocblas_pointer_mode_host));             \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_dsyr(s.handle, fillMode, N, &alpha, X.data(), one, A.data(), LDA)); \
@@ -58,7 +58,7 @@ namespace Impl {
       Kokkos::Profiling::pushRegion("KokkosBlas::syr[TPL_ROCBLAS,float]");                                            \
       KOKKOSBLAS2_SYR_ROCBLAS_DETERMINE_ARGS(LAYOUT, uplo[0]);                                                        \
       if (A_is_ll) {                                                                                                  \
-        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                      \
+        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());    \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                          \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_pointer_mode(s.handle, rocblas_pointer_mode_host));             \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_ssyr(s.handle, fillMode, N, &alpha, X.data(), one, A.data(), LDA)); \
@@ -71,104 +71,104 @@ namespace Impl {
     }                                                                                                                 \
   };
 
-#define KOKKOSBLAS2_ZSYR_ROCBLAS(LAYOUT, EXEC_SPACE, ETI_SPEC_AVAIL)                                               \
-  template <>                                                                                                      \
-  struct SYR<                                                                                                      \
-      EXEC_SPACE,                                                                                                  \
-      Kokkos::View<const Kokkos::complex<double>*, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >,  \
-      Kokkos::View<Kokkos::complex<double>**, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >, true, \
-      ETI_SPEC_AVAIL> {                                                                                            \
-    using SCALAR    = Kokkos::complex<double>;                                                                     \
-    using XViewType = Kokkos::View<const SCALAR*, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >;   \
-    using AViewType = Kokkos::View<SCALAR**, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >;        \
-                                                                                                                   \
-    static void syr(const typename AViewType::execution_space& space, const char trans[], const char uplo[],       \
-                    typename AViewType::const_value_type& alpha, const XViewType& X, const AViewType& A) {         \
-      Kokkos::Profiling::pushRegion("KokkosBlas::syr[TPL_ROCBLAS,complex<double>]");                               \
-      KOKKOSBLAS2_SYR_ROCBLAS_DETERMINE_ARGS(LAYOUT, uplo[0]);                                                     \
-      bool justTranspose = (trans[0] == 'T') || (trans[0] == 't');                                                 \
-      if (justTranspose) {                                                                                         \
-        if (A_is_ll) {                                                                                             \
-          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                 \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                     \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_pointer_mode(s.handle, rocblas_pointer_mode_host));        \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                       \
-              rocblas_zsyr(s.handle, fillMode, N, reinterpret_cast<const rocblas_double_complex*>(&alpha),         \
-                           reinterpret_cast<const rocblas_double_complex*>(X.data()), one,                         \
-                           reinterpret_cast<rocblas_double_complex*>(A.data()), LDA));                             \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, NULL));                                   \
-        } else {                                                                                                   \
-          /* rocblas_zsyr() + ~A_ll => call kokkos-kernels' implementation */                                      \
-          SYR<EXEC_SPACE, XViewType, AViewType, false, ETI_SPEC_AVAIL>::syr(space, trans, uplo, alpha, X, A);      \
-        }                                                                                                          \
-      } else {                                                                                                     \
-        if (A_is_ll && (alpha.imag() == 0.)) {                                                                     \
-          const double alpha_val                = alpha.real();                                                    \
-          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                 \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                     \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_pointer_mode(s.handle, rocblas_pointer_mode_host));        \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_zher(                                                          \
-              s.handle, fillMode, N, &alpha_val, reinterpret_cast<const rocblas_double_complex*>(X.data()), one,   \
-              reinterpret_cast<rocblas_double_complex*>(A.data()), LDA));                                          \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, NULL));                                   \
-        } else {                                                                                                   \
-          /* rocblas_zher() + [~A_ll or ~real alpha]=> call kokkos-kernels'                                        \
-           * implementation */                                                                                     \
-          SYR<EXEC_SPACE, XViewType, AViewType, false, ETI_SPEC_AVAIL>::syr(space, trans, uplo, alpha, X, A);      \
-        }                                                                                                          \
-      }                                                                                                            \
-      Kokkos::Profiling::popRegion();                                                                              \
-    }                                                                                                              \
+#define KOKKOSBLAS2_ZSYR_ROCBLAS(LAYOUT, EXEC_SPACE, ETI_SPEC_AVAIL)                                                 \
+  template <>                                                                                                        \
+  struct SYR<                                                                                                        \
+      EXEC_SPACE,                                                                                                    \
+      Kokkos::View<const Kokkos::complex<double>*, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >,    \
+      Kokkos::View<Kokkos::complex<double>**, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >, true,   \
+      ETI_SPEC_AVAIL> {                                                                                              \
+    using SCALAR    = Kokkos::complex<double>;                                                                       \
+    using XViewType = Kokkos::View<const SCALAR*, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >;     \
+    using AViewType = Kokkos::View<SCALAR**, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >;          \
+                                                                                                                     \
+    static void syr(const typename AViewType::execution_space& space, const char trans[], const char uplo[],         \
+                    typename AViewType::const_value_type& alpha, const XViewType& X, const AViewType& A) {           \
+      Kokkos::Profiling::pushRegion("KokkosBlas::syr[TPL_ROCBLAS,complex<double>]");                                 \
+      KOKKOSBLAS2_SYR_ROCBLAS_DETERMINE_ARGS(LAYOUT, uplo[0]);                                                       \
+      bool justTranspose = (trans[0] == 'T') || (trans[0] == 't');                                                   \
+      if (justTranspose) {                                                                                           \
+        if (A_is_ll) {                                                                                               \
+          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device()); \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                       \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_pointer_mode(s.handle, rocblas_pointer_mode_host));          \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                         \
+              rocblas_zsyr(s.handle, fillMode, N, reinterpret_cast<const rocblas_double_complex*>(&alpha),           \
+                           reinterpret_cast<const rocblas_double_complex*>(X.data()), one,                           \
+                           reinterpret_cast<rocblas_double_complex*>(A.data()), LDA));                               \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, NULL));                                     \
+        } else {                                                                                                     \
+          /* rocblas_zsyr() + ~A_ll => call kokkos-kernels' implementation */                                        \
+          SYR<EXEC_SPACE, XViewType, AViewType, false, ETI_SPEC_AVAIL>::syr(space, trans, uplo, alpha, X, A);        \
+        }                                                                                                            \
+      } else {                                                                                                       \
+        if (A_is_ll && (alpha.imag() == 0.)) {                                                                       \
+          const double alpha_val                = alpha.real();                                                      \
+          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device()); \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                       \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_pointer_mode(s.handle, rocblas_pointer_mode_host));          \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_zher(                                                            \
+              s.handle, fillMode, N, &alpha_val, reinterpret_cast<const rocblas_double_complex*>(X.data()), one,     \
+              reinterpret_cast<rocblas_double_complex*>(A.data()), LDA));                                            \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, NULL));                                     \
+        } else {                                                                                                     \
+          /* rocblas_zher() + [~A_ll or ~real alpha]=> call kokkos-kernels'                                          \
+           * implementation */                                                                                       \
+          SYR<EXEC_SPACE, XViewType, AViewType, false, ETI_SPEC_AVAIL>::syr(space, trans, uplo, alpha, X, A);        \
+        }                                                                                                            \
+      }                                                                                                              \
+      Kokkos::Profiling::popRegion();                                                                                \
+    }                                                                                                                \
   };
 
-#define KOKKOSBLAS2_CSYR_ROCBLAS(LAYOUT, EXEC_SPACE, ETI_SPEC_AVAIL)                                              \
-  template <>                                                                                                     \
-  struct SYR<                                                                                                     \
-      EXEC_SPACE,                                                                                                 \
-      Kokkos::View<const Kokkos::complex<float>*, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >,  \
-      Kokkos::View<Kokkos::complex<float>**, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >, true, \
-      ETI_SPEC_AVAIL> {                                                                                           \
-    using SCALAR    = Kokkos::complex<float>;                                                                     \
-    using XViewType = Kokkos::View<const SCALAR*, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >;  \
-    using AViewType = Kokkos::View<SCALAR**, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >;       \
-                                                                                                                  \
-    static void syr(const typename AViewType::execution_space& space, const char trans[], const char uplo[],      \
-                    typename AViewType::const_value_type& alpha, const XViewType& X, const AViewType& A) {        \
-      Kokkos::Profiling::pushRegion("KokkosBlas::syr[TPL_ROCBLAS,complex<float>]");                               \
-      KOKKOSBLAS2_SYR_ROCBLAS_DETERMINE_ARGS(LAYOUT, uplo[0]);                                                    \
-      bool justTranspose = (trans[0] == 'T') || (trans[0] == 't');                                                \
-      if (justTranspose) {                                                                                        \
-        if (A_is_ll) {                                                                                            \
-          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                    \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_pointer_mode(s.handle, rocblas_pointer_mode_host));       \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                      \
-              rocblas_csyr(s.handle, fillMode, N, reinterpret_cast<const rocblas_float_complex*>(&alpha),         \
-                           reinterpret_cast<const rocblas_float_complex*>(X.data()), one,                         \
-                           reinterpret_cast<rocblas_float_complex*>(A.data()), LDA));                             \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, NULL));                                  \
-        } else {                                                                                                  \
-          /* rocblas_csyr() + ~A_ll => call kokkos-kernels' implementation */                                     \
-          SYR<EXEC_SPACE, XViewType, AViewType, false, ETI_SPEC_AVAIL>::syr(space, trans, uplo, alpha, X, A);     \
-        }                                                                                                         \
-      } else {                                                                                                    \
-        if (A_is_ll && (alpha.imag() == 0.)) {                                                                    \
-          const float alpha_val                 = alpha.real();                                                   \
-          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                    \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_pointer_mode(s.handle, rocblas_pointer_mode_host));       \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_cher(                                                         \
-              s.handle, fillMode, N, &alpha_val, reinterpret_cast<const rocblas_float_complex*>(X.data()), one,   \
-              reinterpret_cast<rocblas_float_complex*>(A.data()), LDA));                                          \
-          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, NULL));                                  \
-        } else {                                                                                                  \
-          /* rocblas_cher() + [~A_ll or ~real alpha]=> call kokkos-kernels'                                       \
-           * implementation */                                                                                    \
-          SYR<EXEC_SPACE, XViewType, AViewType, false, ETI_SPEC_AVAIL>::syr(space, trans, uplo, alpha, X, A);     \
-        }                                                                                                         \
-      }                                                                                                           \
-      Kokkos::Profiling::popRegion();                                                                             \
-    }                                                                                                             \
+#define KOKKOSBLAS2_CSYR_ROCBLAS(LAYOUT, EXEC_SPACE, ETI_SPEC_AVAIL)                                                 \
+  template <>                                                                                                        \
+  struct SYR<                                                                                                        \
+      EXEC_SPACE,                                                                                                    \
+      Kokkos::View<const Kokkos::complex<float>*, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >,     \
+      Kokkos::View<Kokkos::complex<float>**, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >, true,    \
+      ETI_SPEC_AVAIL> {                                                                                              \
+    using SCALAR    = Kokkos::complex<float>;                                                                        \
+    using XViewType = Kokkos::View<const SCALAR*, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >;     \
+    using AViewType = Kokkos::View<SCALAR**, LAYOUT, EXEC_SPACE, Kokkos::MemoryTraits<Kokkos::Unmanaged> >;          \
+                                                                                                                     \
+    static void syr(const typename AViewType::execution_space& space, const char trans[], const char uplo[],         \
+                    typename AViewType::const_value_type& alpha, const XViewType& X, const AViewType& A) {           \
+      Kokkos::Profiling::pushRegion("KokkosBlas::syr[TPL_ROCBLAS,complex<float>]");                                  \
+      KOKKOSBLAS2_SYR_ROCBLAS_DETERMINE_ARGS(LAYOUT, uplo[0]);                                                       \
+      bool justTranspose = (trans[0] == 'T') || (trans[0] == 't');                                                   \
+      if (justTranspose) {                                                                                           \
+        if (A_is_ll) {                                                                                               \
+          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device()); \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                       \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_pointer_mode(s.handle, rocblas_pointer_mode_host));          \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                         \
+              rocblas_csyr(s.handle, fillMode, N, reinterpret_cast<const rocblas_float_complex*>(&alpha),            \
+                           reinterpret_cast<const rocblas_float_complex*>(X.data()), one,                            \
+                           reinterpret_cast<rocblas_float_complex*>(A.data()), LDA));                                \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, NULL));                                     \
+        } else {                                                                                                     \
+          /* rocblas_csyr() + ~A_ll => call kokkos-kernels' implementation */                                        \
+          SYR<EXEC_SPACE, XViewType, AViewType, false, ETI_SPEC_AVAIL>::syr(space, trans, uplo, alpha, X, A);        \
+        }                                                                                                            \
+      } else {                                                                                                       \
+        if (A_is_ll && (alpha.imag() == 0.)) {                                                                       \
+          const float alpha_val                 = alpha.real();                                                      \
+          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device()); \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                       \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_pointer_mode(s.handle, rocblas_pointer_mode_host));          \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_cher(                                                            \
+              s.handle, fillMode, N, &alpha_val, reinterpret_cast<const rocblas_float_complex*>(X.data()), one,      \
+              reinterpret_cast<rocblas_float_complex*>(A.data()), LDA));                                             \
+          KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, NULL));                                     \
+        } else {                                                                                                     \
+          /* rocblas_cher() + [~A_ll or ~real alpha]=> call kokkos-kernels'                                          \
+           * implementation */                                                                                       \
+          SYR<EXEC_SPACE, XViewType, AViewType, false, ETI_SPEC_AVAIL>::syr(space, trans, uplo, alpha, X, A);        \
+        }                                                                                                            \
+      }                                                                                                              \
+      Kokkos::Profiling::popRegion();                                                                                \
+    }                                                                                                                \
   };
 
 KOKKOSBLAS2_DSYR_ROCBLAS(Kokkos::LayoutLeft, Kokkos::HIP, true)

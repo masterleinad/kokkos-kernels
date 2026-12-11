@@ -151,7 +151,7 @@ namespace Impl {
         scal_print_specialization<RV, AS, XV>();                                                                      \
         const int N                           = static_cast<int>(numElems);                                           \
         constexpr int one                     = 1;                                                                    \
-        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                      \
+        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());    \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                          \
         rocblas_pointer_mode pointer_mode;                                                                            \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_get_pointer_mode(s.handle, &pointer_mode));                         \

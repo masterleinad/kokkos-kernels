@@ -218,7 +218,7 @@ void rocsolverPotrfWrapper(const Kokkos::HIP& space, const char uplo[], AViewTyp
   const rocblas_int lda_ = static_cast<rocblas_int>(lda);
   Kokkos::View<rocblas_int, typename AViewType::memory_space> info("potrf info");
 
-  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();
+  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());
   KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));
 
   if constexpr (std::is_same_v<Scalar, float>) {

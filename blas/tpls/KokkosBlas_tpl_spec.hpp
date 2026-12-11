@@ -114,18 +114,20 @@ inline cublasSideMode_t side_mode_kk_to_cublas(const char kkMode[]) {
 namespace KokkosBlas {
 namespace Impl {
 
+// A rocBLAS handle is bound to the device that was current when it was created,
+// so there is one handle per device.
 struct RocBlasSingleton {
   rocblas_handle handle;
 
-  RocBlasSingleton();
+  explicit RocBlasSingleton(int device);
   ~RocBlasSingleton();
 
+  // True if the handle of any device has been created.
   static bool is_initialized();
-
+  // Handle for the device of the execution space that is going to be used.
+  static RocBlasSingleton& singleton(int device);
+  // Handle for the currently active device.
   static RocBlasSingleton& singleton();
-
- private:
-  static KokkosKernels::Impl::Singleton<RocBlasSingleton>& get_instance();
 };
 
 inline void rocblas_internal_error_throw(rocblas_status rocblasState, const char* name, const char* file,

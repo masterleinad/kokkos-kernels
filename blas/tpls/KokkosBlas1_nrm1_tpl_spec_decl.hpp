@@ -165,7 +165,7 @@ void rocblasAsumWrapper(const ExecutionSpace& space, RViewType& R, const XViewTy
   nrm1_print_specialization<RViewType, XViewType>();
   const int N                           = static_cast<int>(X.extent(0));
   constexpr int one                     = 1;
-  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();
+  KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());
 
   KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));
   if constexpr (std::is_same_v<XScalar, float>) {

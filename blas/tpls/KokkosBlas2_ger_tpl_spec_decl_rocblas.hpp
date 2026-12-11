@@ -32,7 +32,7 @@ namespace Impl {
                     const XViewType& X, const YViewType& Y, const AViewType& A) {                                     \
       Kokkos::Profiling::pushRegion("KokkosBlas::ger[TPL_ROCBLAS,double]");                                           \
       KOKKOSBLAS2_GER_ROCBLAS_DETERMINE_ARGS(LAYOUT);                                                                 \
-      KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                        \
+      KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());      \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                            \
       if (A_is_ll) {                                                                                                  \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                            \
@@ -61,7 +61,7 @@ namespace Impl {
                     const XViewType& X, const YViewType& Y, const AViewType& A) {                                    \
       Kokkos::Profiling::pushRegion("KokkosBlas::ger[TPL_ROCBLAS,float]");                                           \
       KOKKOSBLAS2_GER_ROCBLAS_DETERMINE_ARGS(LAYOUT);                                                                \
-      KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                       \
+      KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());     \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                           \
       if (A_is_ll) {                                                                                                 \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                           \
@@ -93,7 +93,7 @@ namespace Impl {
       Kokkos::Profiling::pushRegion("KokkosBlas::ger[TPL_ROCBLAS,complex<double>]");                                   \
       KOKKOSBLAS2_GER_ROCBLAS_DETERMINE_ARGS(LAYOUT);                                                                  \
       bool justTranspose                    = (trans[0] == 'T') || (trans[0] == 't');                                  \
-      KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                         \
+      KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());       \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                             \
       if (A_is_ll) {                                                                                                   \
         if (justTranspose) {                                                                                           \
@@ -144,7 +144,7 @@ namespace Impl {
       Kokkos::Profiling::pushRegion("KokkosBlas::ger[TPL_ROCBLAS,complex<float>]");                                    \
       KOKKOSBLAS2_GER_ROCBLAS_DETERMINE_ARGS(LAYOUT);                                                                  \
       bool justTranspose                    = (trans[0] == 'T') || (trans[0] == 't');                                  \
-      KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                         \
+      KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());       \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                             \
       if (A_is_ll) {                                                                                                   \
         if (justTranspose) {                                                                                           \

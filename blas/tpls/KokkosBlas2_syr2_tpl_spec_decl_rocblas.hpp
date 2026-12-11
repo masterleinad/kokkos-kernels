@@ -34,7 +34,7 @@ namespace Impl {
       Kokkos::Profiling::pushRegion("KokkosBlas::syr2[TPL_ROCBLAS,double]");                                           \
       KOKKOSBLAS2_SYR2_ROCBLAS_DETERMINE_ARGS(LAYOUT, uplo[0]);                                                        \
       if (A_is_ll) {                                                                                                   \
-        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                       \
+        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());     \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                           \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                             \
             rocblas_dsyr2(s.handle, fillMode, N, &alpha, X.data(), one, Y.data(), one, A.data(), LDA));                \
@@ -65,7 +65,7 @@ namespace Impl {
       Kokkos::Profiling::pushRegion("KokkosBlas::syr2[TPL_ROCBLAS,float]");                                           \
       KOKKOSBLAS2_SYR2_ROCBLAS_DETERMINE_ARGS(LAYOUT, uplo[0]);                                                       \
       if (A_is_ll) {                                                                                                  \
-        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                      \
+        KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());    \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                          \
         KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                            \
             rocblas_ssyr2(s.handle, fillMode, N, &alpha, X.data(), one, Y.data(), one, A.data(), LDA));               \
@@ -100,7 +100,7 @@ namespace Impl {
       bool justTranspose = (trans[0] == 'T') || (trans[0] == 't');                                                   \
       if (justTranspose) {                                                                                           \
         if (A_is_ll) {                                                                                               \
-          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                   \
+          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device()); \
           KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                       \
           KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                         \
               rocblas_zsyr2(s.handle, fillMode, N, reinterpret_cast<const rocblas_double_complex*>(&alpha),          \
@@ -115,7 +115,7 @@ namespace Impl {
         }                                                                                                            \
       } else {                                                                                                       \
         if (A_is_ll && (alpha.imag() == 0.)) {                                                                       \
-          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                   \
+          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device()); \
           KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                       \
           KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                         \
               rocblas_zher2(s.handle, fillMode, N, reinterpret_cast<const rocblas_double_complex*>(&alpha),          \
@@ -154,7 +154,7 @@ namespace Impl {
       bool justTranspose = (trans[0] == 'T') || (trans[0] == 't');                                                   \
       if (justTranspose) {                                                                                           \
         if (A_is_ll) {                                                                                               \
-          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                   \
+          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device()); \
           KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                       \
           KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                         \
               rocblas_csyr2(s.handle, fillMode, N, reinterpret_cast<const rocblas_float_complex*>(&alpha),           \
@@ -169,7 +169,7 @@ namespace Impl {
         }                                                                                                            \
       } else {                                                                                                       \
         if (A_is_ll && (alpha.imag() == 0.)) {                                                                       \
-          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton();                   \
+          KokkosBlas::Impl::RocBlasSingleton& s = KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device()); \
           KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(s.handle, space.hip_stream()));                       \
           KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(                                                                         \
               rocblas_cher2(s.handle, fillMode, N, reinterpret_cast<const rocblas_float_complex*>(&alpha),           \

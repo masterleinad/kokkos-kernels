@@ -222,7 +222,8 @@ namespace Impl {
     static void swap(Kokkos::HIP const& space, XVector const& X, YVector const& Y) {                                 \
       Kokkos::Profiling::pushRegion("KokkosBlas::swap[TPL_ROCBLAS,double]");                                         \
       swap_print_specialization<Kokkos::HIP, XVector, YVector>();                                                    \
-      KokkosBlas::Impl::RocBlasSingleton& singleton = KokkosBlas::Impl::RocBlasSingleton::singleton();               \
+      KokkosBlas::Impl::RocBlasSingleton& singleton =                                                                \
+          KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());                                         \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(singleton.handle, space.hip_stream()));                   \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_dswap(singleton.handle, X.extent_int(0), X.data(), 1, Y.data(), 1)); \
       Kokkos::Profiling::popRegion();                                                                                \
@@ -239,7 +240,8 @@ namespace Impl {
     static void swap(Kokkos::HIP const& space, XVector const& X, YVector const& Y) {                                 \
       Kokkos::Profiling::pushRegion("KokkosBlas::swap[TPL_ROCBLAS,float]");                                          \
       swap_print_specialization<Kokkos::HIP, XVector, YVector>();                                                    \
-      KokkosBlas::Impl::RocBlasSingleton& singleton = KokkosBlas::Impl::RocBlasSingleton::singleton();               \
+      KokkosBlas::Impl::RocBlasSingleton& singleton =                                                                \
+          KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());                                         \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(singleton.handle, space.hip_stream()));                   \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_sswap(singleton.handle, X.extent_int(0), X.data(), 1, Y.data(), 1)); \
       Kokkos::Profiling::popRegion();                                                                                \
@@ -259,7 +261,8 @@ namespace Impl {
     static void swap(Kokkos::HIP const& space, XVector const& X, YVector const& Y) {                                \
       Kokkos::Profiling::pushRegion("KokkosBlas::swap[TPL_ROCBLAS,complex_double]");                                \
       swap_print_specialization<Kokkos::HIP, XVector, YVector>();                                                   \
-      KokkosBlas::Impl::RocBlasSingleton& singleton = KokkosBlas::Impl::RocBlasSingleton::singleton();              \
+      KokkosBlas::Impl::RocBlasSingleton& singleton =                                                               \
+          KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());                                        \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(singleton.handle, space.hip_stream()));                  \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_zswap(singleton.handle, X.extent_int(0),                            \
                                                       reinterpret_cast<rocblas_double_complex*>(X.data()), 1,       \
@@ -281,7 +284,8 @@ namespace Impl {
     static void swap(Kokkos::HIP const& space, XVector const& X, YVector const& Y) {                               \
       Kokkos::Profiling::pushRegion("KokkosBlas::swap[TPL_ROCBLAS,complex_float]");                                \
       swap_print_specialization<Kokkos::HIP, XVector, YVector>();                                                  \
-      KokkosBlas::Impl::RocBlasSingleton& singleton = KokkosBlas::Impl::RocBlasSingleton::singleton();             \
+      KokkosBlas::Impl::RocBlasSingleton& singleton =                                                              \
+          KokkosBlas::Impl::RocBlasSingleton::singleton(space.hip_device());                                       \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_set_stream(singleton.handle, space.hip_stream()));                 \
       KOKKOSBLAS_IMPL_ROCBLAS_SAFE_CALL(rocblas_cswap(singleton.handle, X.extent_int(0),                           \
                                                       reinterpret_cast<rocblas_float_complex*>(X.data()), 1,       \
